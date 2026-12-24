@@ -1,0 +1,1568 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+    <title>名片工作室</title>
+    <style>
+      :root {
+        --ink: #182821;
+        --muted: #526057;
+        --paper: #f6f7f1;
+        --white: #fff;
+        --line: #d8ded4;
+        --brand: #214c3c;
+        --lime: #dceda1;
+        --error: #a52d28;
+        font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+        font-synthesis: none;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      body { margin: 0; min-width: 0; }
+      h1, h2, p, figure { margin: 0; }
+      button, input, textarea { font: inherit; }
+      [hidden] { display: none !important; }
+
+      button {
+        cursor: pointer;
+        font-weight: 650;
+        color: var(--ink);
+      }
+
+      button:disabled { cursor: not-allowed; }
+      :focus-visible { outline: 3px solid #517950; outline-offset: 3px; }
+
+      .shell { width: min(calc(100% - 88px), 1320px); margin-inline: auto; }
+
+      .topbar { background: #fcfdf9; border-bottom: 1px solid var(--line); }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        min-height: 72px;
+        gap: 12px 20px;
+        padding-block: 12px;
+      }
+
+      .wordmark, .toolbar, .heading-row, .preview-head, .card-caption, .color-row {
+        display: flex;
+        align-items: center;
+      }
+
+      .wordmark { gap: 11px; font-size: 1rem; font-weight: 720; white-space: nowrap; }
+
+      .mark {
+        display: grid;
+        place-items: center;
+        width: 33px;
+        height: 33px;
+        background: var(--brand);
+        color: var(--lime);
+        border-radius: 8px;
+        font-size: .94rem;
+        line-height: 1;
+      }
+
+      .toolbar { gap: 8px; flex-wrap: wrap; }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 7px 13px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--white);
+        font-size: .875rem;
+        line-height: 1.35;
+        white-space: nowrap;
+        transition: background .15s, border-color .15s, color .15s;
+      }
+
+      .button:hover:not(:disabled) { border-color: #8da496; background: #f2f6ee; }
+      .button-accent { background: var(--lime); border-color: var(--lime); }
+      .button-accent:hover:not(:disabled) { background: #cee489; border-color: #bbd472; }
+      .button-accent:disabled { background: #edf0e8; border-color: var(--line); color: var(--muted); }
+      .button-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+      .button-primary:hover:not(:disabled) { background: #17382c; border-color: #17382c; }
+      .button-primary:disabled { background: #e2e9dd; border-color: #d5dfd0; color: #556457; }
+
+      main { padding-block: 37px 52px; }
+      .heading-row { justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 25px; }
+      h1 { font-size: clamp(1.95rem, 3.2vw, 2.95rem); font-weight: 750; line-height: 1.18; letter-spacing: -.045em; }
+      h2 { font-size: 1.12rem; font-weight: 720; line-height: 1.35; }
+
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--muted);
+        font-size: .875rem;
+      }
+
+      .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #648958; flex: none; }
+      .status[data-tone="error"]::before { background: var(--error); }
+      [data-tone="error"] { color: var(--error); }
+
+      .notice {
+        margin: 0 0 14px;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #edf4e7;
+        font-size: .875rem;
+        overflow-wrap: anywhere;
+      }
+
+      .notice[data-tone="error"] { background: #fff0ed; border-color: #f1ccc5; }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(318px, .52fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+
+      .editor, .preview {
+        min-width: 0;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        box-shadow: 0 2px 6px #17282008;
+      }
+
+      .editor { padding: 21px 20px 23px; }
+
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 3px;
+        margin-block: 15px 20px;
+        padding: 4px;
+        border-radius: 9px;
+        background: #edf1ea;
+      }
+
+      .tab {
+        min-width: 0;
+        min-height: 36px;
+        padding: 5px 2px;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--muted);
+        font-size: .875rem;
+        white-space: nowrap;
+      }
+
+      .tab:hover { color: var(--ink); background: #f6f8f4; }
+      .tab[aria-selected="true"] { background: var(--white); border-color: #dce3d8; color: var(--ink); box-shadow: 0 1px 2px #1828210d; }
+      .fields { display: grid; gap: 15px; }
+      .fields-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .field { display: grid; gap: 6px; min-width: 0; font-size: .875rem; font-weight: 650; }
+      .required { margin-left: .25em; color: #5d7456; }
+
+      .field input:not([type="color"], [type="range"]), .field textarea, .field select {
+        width: 100%;
+        min-height: 42px;
+        min-width: 0;
+        padding: 9px 11px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: #fcfdfa;
+        color: var(--ink);
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.4;
+      }
+
+      .field input::placeholder, .field textarea::placeholder { color: #657268; }
+      .field textarea { resize: vertical; }
+      .field input[aria-invalid="true"] { border-color: var(--error); }
+      .color-targets { margin: 0; }
+      .color-targets .tab { white-space: normal; font-weight: 650; }
+      .color-targets .tab[aria-pressed="true"] { background: var(--white); border-color: #dce3d8; color: var(--ink); box-shadow: 0 1px 2px #1828210d; }
+      .color-link { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: .875rem; cursor: pointer; }
+      .color-link input { width: 17px; height: 17px; margin: 0; accent-color: var(--brand); }
+      .field select { font-family: inherit; }
+      .color-row { gap: 9px; }
+
+      .color-palette {
+        position: relative;
+        height: clamp(118px, 14vw, 148px);
+        border-radius: 8px;
+        background:
+          linear-gradient(to top, #000, transparent),
+          linear-gradient(to right, #fff, transparent),
+          hsl(var(--picker-hue, 158) 100% 50%);
+        box-shadow: inset 0 0 0 1px #18282126;
+        cursor: crosshair;
+        touch-action: none;
+      }
+
+      .color-marker {
+        position: absolute;
+        width: 17px;
+        height: 17px;
+        border: 2px solid white;
+        border-radius: 50%;
+        box-shadow: 0 0 0 1px #182821;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+
+      .hue-row { display: flex; align-items: center; gap: 10px; }
+      .hue-row label { flex: none; }
+      .hue-slider {
+        --hue-track: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+        appearance: none;
+        width: 100%;
+        min-width: 0;
+        height: 33px;
+        margin: 0;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .hue-slider::-webkit-slider-runnable-track { height: 12px; border-radius: 999px; background: var(--hue-track); }
+      .hue-slider::-moz-range-track { height: 12px; border-radius: 999px; background: var(--hue-track); }
+      .hue-slider::-webkit-slider-thumb {
+        appearance: none;
+        width: 19px;
+        height: 19px;
+        margin-top: -3.5px;
+        border: 2px solid white;
+        border-radius: 50%;
+        background: hsl(var(--picker-hue, 158) 100% 50%);
+        box-shadow: 0 0 0 1px #182821, 0 1px 4px #18282150;
+      }
+
+      .hue-slider::-moz-range-thumb {
+        width: 15px;
+        height: 15px;
+        border: 2px solid white;
+        border-radius: 50%;
+        background: hsl(var(--picker-hue, 158) 100% 50%);
+        box-shadow: 0 0 0 1px #182821, 0 1px 4px #18282150;
+      }
+
+      input[type="color"] {
+        width: 47px;
+        height: 42px;
+        flex: none;
+        padding: 3px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--white);
+        cursor: pointer;
+      }
+
+      .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+
+      .swatch {
+        width: 35px;
+        height: 35px;
+        border: 3px solid var(--white);
+        border-radius: 50%;
+        background: var(--swatch);
+        box-shadow: 0 0 0 1px var(--line);
+      }
+
+      .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+      .swatch:focus-visible { outline-offset: 5px; }
+      .asset { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+      .asset-name { font-size: .875rem; font-weight: 650; }
+      .asset-body { display: flex; align-items: center; gap: 10px; min-width: 0; }
+      .asset-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+      .asset-status { color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+      .asset-thumb { width: 45px; height: 45px; object-fit: contain; border: 1px solid var(--line); border-radius: 6px; background: #f5f6f2; }
+      .logo-settings { display: grid; justify-items: start; gap: 7px; margin-top: 6px; }
+      .logo-scale-label { display: flex; justify-content: space-between; width: 100%; }
+      .logo-scale-label output { color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
+      #logo-scale { width: 100%; min-height: 30px; margin: 0; accent-color: var(--brand); cursor: pointer; }
+
+      .preview { overflow: hidden; }
+      .preview-head { justify-content: space-between; flex-wrap: wrap; gap: 8px 15px; padding: 20px 23px 17px; }
+      .spec { font-size: .875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+      .mode-switch {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 3px;
+        padding: 3px;
+        border-radius: 9px;
+        background: #edf1ea;
+      }
+
+      .mode-switch .tab { min-height: 36px; padding-inline: 12px; }
+      .mode-switch .tab[aria-pressed="true"] { background: var(--white); border-color: #dce3d8; color: var(--ink); box-shadow: 0 1px 2px #1828210d; }
+
+      .board {
+        padding: 23px;
+        border-block: 1px solid var(--line);
+        background-color: #edf0e9;
+        background-image: radial-gradient(#bdc7b66e 1px, transparent 1px);
+        background-size: 17px 17px;
+      }
+
+      .preview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+
+      .card-caption {
+        justify-content: space-between;
+        gap: 6px;
+        min-height: 28px;
+        margin-bottom: 8px;
+        font-size: .875rem;
+        font-weight: 680;
+      }
+
+      .badge {
+        padding: 3px 7px;
+        border: 1px solid #cad5c6;
+        border-radius: 5px;
+        background: #f9fbf7;
+        color: #46574a;
+        font-size: .75rem;
+        font-weight: 550;
+        white-space: nowrap;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 5 / 3;
+        background: white;
+        box-shadow: 0 6px 18px #24383023, 0 0 0 1px #24383012;
+      }
+
+      #canvas-back { background: var(--brand); }
+      .single-card { max-width: 420px; margin-inline: auto; }
+      #canvas-single { aspect-ratio: 5 / 6; }
+      .card-surface { position: relative; }
+      .logo-handle {
+        position: absolute;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: 3px;
+        background: transparent;
+        cursor: grab;
+        touch-action: none;
+      }
+
+      .logo-handle::before { content: ""; position: absolute; inset: -4px; }
+      .logo-handle:hover, .logo-handle:focus-visible, .logo-handle:active {
+        border-color: white;
+        outline: 1px dashed var(--ink);
+        outline-offset: 1px;
+      }
+
+      .logo-handle:active { cursor: grabbing; }
+      .layout-message { margin-top: 9px; color: var(--error); font-size: .875rem; overflow-wrap: anywhere; }
+      .layout-message:empty { display: none; }
+      .downloads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 18px; padding: 17px 23px; }
+      #export-single { grid-column: 1 / -1; justify-self: center; width: min(100%, 420px); }
+      .export-hint { grid-column: 1 / -1; color: var(--muted); font-size: .875rem; line-height: 1.45; }
+
+      @media (max-width: 1120px) {
+        .shell { width: calc(100% - 48px); }
+      }
+
+      @media (max-width: 930px) {
+        .workspace { grid-template-columns: minmax(0, 1fr); }
+      }
+
+      @media (max-width: 620px) {
+        .shell { width: calc(100% - 28px); }
+        .topbar-inner { min-height: 60px; }
+        .wordmark { gap: 7px; }
+        .mark { width: 29px; height: 29px; }
+        .toolbar { gap: 5px; }
+        .toolbar .button { padding-inline: 8px; }
+        main { padding-block: 25px 30px; }
+        .heading-row { margin-bottom: 17px; }
+        .workspace { gap: 14px; }
+        .editor, .preview-head, .board, .downloads { padding-inline: 14px; }
+        .mode-switch { order: 1; width: 100%; }
+        .preview-grid { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+        .downloads { gap: 8px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .button { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <div class="wordmark"><span class="mark" aria-hidden="true">名</span>名片工作室</div>
+        <div class="toolbar" aria-label="编辑稿">
+          <button class="button" type="button" id="draft-open">打开编辑稿</button>
+          <button class="button button-accent" type="button" id="draft-save" disabled>保存编辑稿</button>
+          <input type="file" id="draft-file" accept=".json,application/json" aria-label="选择编辑稿" hidden>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="heading-row">
+        <h1>编辑公司名片</h1>
+        <span class="status" id="status" role="status">离线工作区</span>
+      </div>
+      <p class="notice" id="notice" role="status" hidden></p>
+
+      <div class="workspace">
+        <section class="editor" aria-labelledby="editor-title">
+          <h2 id="editor-title">名片资料</h2>
+          <div class="tabs" role="tablist" aria-label="资料分类">
+            <button type="button" class="tab" role="tab" id="tab-company" aria-controls="panel-company" aria-selected="true">公司资料</button>
+            <button type="button" class="tab" role="tab" id="tab-contact" aria-controls="panel-contact" aria-selected="false" tabindex="-1">联系人</button>
+            <button type="button" class="tab" role="tab" id="tab-brand" aria-controls="panel-brand" aria-selected="false" tabindex="-1">品牌外观</button>
+          </div>
+
+          <div class="fields" id="panel-company" role="tabpanel" aria-labelledby="tab-company">
+            <label class="field" for="company">
+              <span>中文公司名<span class="required" aria-hidden="true">*</span></span>
+              <input id="company" type="text" maxlength="240" placeholder="如 青屿科技有限公司" autocomplete="off" required>
+            </label>
+            <label class="field" for="companyEn">
+              英文公司名
+              <input id="companyEn" type="text" maxlength="240" placeholder="如 QINGYU TECHNOLOGY" autocomplete="off">
+            </label>
+            <label class="field" for="address">
+              中文地址
+              <textarea id="address" rows="2" maxlength="500" placeholder="省市、街道、门牌及楼层" autocomplete="off"></textarea>
+            </label>
+            <label class="field" for="addressEn">
+              英文地址
+              <textarea id="addressEn" rows="2" maxlength="500" placeholder="Street, District, City" autocomplete="off"></textarea>
+            </label>
+          </div>
+
+          <div class="fields" id="panel-contact" role="tabpanel" aria-labelledby="tab-contact" hidden>
+            <label class="field" for="name">
+              <span>姓名<span class="required" aria-hidden="true">*</span></span>
+              <input id="name" type="text" maxlength="240" placeholder="如 周岚" autocomplete="off" required>
+            </label>
+            <div class="fields-pair">
+              <label class="field" for="title1">
+                职务
+                <input id="title1" type="text" maxlength="240" placeholder="如 品牌总监" autocomplete="off">
+              </label>
+              <label class="field" for="title2">
+                第二行职务
+                <input id="title2" type="text" maxlength="240" placeholder="如 商务合作" autocomplete="off">
+              </label>
+            </div>
+            <label class="field" for="phone">
+              电话
+              <input id="phone" type="tel" maxlength="240" placeholder="填写手机号或座机号" autocomplete="off">
+            </label>
+            <label class="field" for="email">
+              邮箱
+              <input id="email" type="text" inputmode="email" maxlength="240" placeholder="name@example.com" autocomplete="off">
+            </label>
+            <label class="field" for="qrLabel">
+              二维码标签
+              <input id="qrLabel" type="text" maxlength="240" placeholder="可填写 WeChat" autocomplete="off">
+            </label>
+            <div class="asset" aria-label="微信二维码">
+              <span class="asset-name">微信二维码</span>
+              <div class="asset-body">
+                <img id="qr-thumb" class="asset-thumb" alt="" hidden>
+                <div class="asset-actions">
+                  <button class="button" id="qr-choose" type="button" aria-describedby="qr-status">上传二维码</button>
+                  <button class="button" id="qr-remove" type="button" aria-label="移除二维码" hidden>移除</button>
+                </div>
+              </div>
+              <input type="file" id="qr-file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" aria-label="选择二维码图片" hidden>
+              <span id="qr-status" class="asset-status">PNG、JPG 或 WebP</span>
+            </div>
+          </div>
+
+          <div class="fields" id="panel-brand" role="tabpanel" aria-labelledby="tab-brand" hidden>
+            <div class="tabs color-targets" role="group" aria-label="选择要调整的颜色">
+              <button type="button" class="tab" id="color-target-brand" data-color-field="color" aria-pressed="true">品牌色</button>
+              <button type="button" class="tab" id="color-target-front" data-color-field="frontColor" aria-pressed="false">正面底色</button>
+              <button type="button" class="tab" id="color-target-company" data-color-field="frontCompanyColor" aria-pressed="false">正面公司名</button>
+            </div>
+            <label class="color-link" id="front-color-link" hidden>
+              <input type="checkbox" id="match-face-colors">
+              正反面同色
+            </label>
+            <div class="field" id="front-company-color-options" hidden>
+              <label for="front-company-color-mode">正面公司名颜色</label>
+              <select id="front-company-color-mode">
+                <option value="brand">跟随品牌色</option>
+                <option value="black">固定黑色</option>
+                <option value="custom">自定义颜色</option>
+              </select>
+            </div>
+            <div class="field" id="color-picker">
+              <label for="color-hex" id="color-field-label">品牌色</label>
+              <div class="color-palette" id="color-palette" aria-hidden="true">
+                <span class="color-marker" id="color-marker"></span>
+              </div>
+              <div class="hue-row">
+                <label for="color-hue">色相</label>
+                <input class="hue-slider" id="color-hue" type="range" min="0" max="360" value="158">
+              </div>
+              <div class="color-row">
+                <input id="color" type="color" value="#214c3c" aria-label="打开系统颜色选择器" title="打开系统颜色选择器">
+                <input id="color-hex" type="text" maxlength="7" value="#214c3c" placeholder="#214C3C" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="swatches" role="group" aria-label="预设颜色">
+                <button class="swatch" style="--swatch:#fff" type="button" data-color="#ffffff" aria-label="白色" aria-pressed="false"></button>
+                <button class="swatch" style="--swatch:#214c3c" type="button" data-color="#214c3c" aria-label="深绿" aria-pressed="true"></button>
+                <button class="swatch" style="--swatch:#225a81" type="button" data-color="#225a81" aria-label="海蓝" aria-pressed="false"></button>
+                <button class="swatch" style="--swatch:#624877" type="button" data-color="#624877" aria-label="深紫" aria-pressed="false"></button>
+                <button class="swatch" style="--swatch:#9c503b" type="button" data-color="#9c503b" aria-label="砖红" aria-pressed="false"></button>
+                <button class="swatch" style="--swatch:#313841" type="button" data-color="#313841" aria-label="炭灰" aria-pressed="false"></button>
+              </div>
+            </div>
+            <div class="asset" aria-label="公司 LOGO">
+              <span class="asset-name">公司 LOGO</span>
+              <div class="asset-body">
+                <img id="logo-thumb" class="asset-thumb" alt="" hidden>
+                <div class="asset-actions">
+                  <button class="button" id="logo-choose" type="button" aria-describedby="logo-status">上传 LOGO</button>
+                  <button class="button" id="logo-remove" type="button" aria-label="移除 LOGO" hidden>移除</button>
+                </div>
+              </div>
+              <input type="file" id="logo-file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" aria-label="选择公司 LOGO 图片" hidden>
+              <span id="logo-status" class="asset-status">PNG、JPG 或 WebP</span>
+              <div class="logo-settings" id="logo-settings" hidden>
+                <div class="logo-scale-label">
+                  <label class="asset-name" for="logo-scale">LOGO 大小</label>
+                  <output for="logo-scale" id="logo-scale-value">100%</output>
+                </div>
+                <input id="logo-scale" type="range" min="25" max="300" step="1" value="100" aria-valuetext="100%">
+                <p class="asset-status">拖动预览里的 LOGO，上下移动时公司名称会跟随。</p>
+                <button class="button" id="logo-reset" type="button" disabled>重置位置和大小</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="preview" aria-labelledby="preview-title">
+          <div class="preview-head">
+            <h2 id="preview-title">名片预览</h2>
+            <div class="mode-switch" role="group" aria-label="名片版式">
+              <button class="tab" type="button" id="mode-double" data-layout="double" aria-pressed="true">正反面</button>
+              <button class="tab" type="button" id="mode-single" data-layout="single" aria-pressed="false">单张正面</button>
+            </div>
+            <span class="spec" id="preview-size">1800 × 1080 px / 面</span>
+          </div>
+          <div class="board">
+            <div class="preview-grid" id="preview-double">
+              <figure>
+                <figcaption class="card-caption">正面 <span class="badge" id="demo-indicator">示例卡面</span></figcaption>
+                <canvas id="canvas-front" width="1800" height="1080" role="img" aria-label="名片正面预览"></canvas>
+                <p class="layout-message" id="layout-front" aria-live="polite"></p>
+              </figure>
+              <figure>
+                <figcaption class="card-caption">背面</figcaption>
+                <div class="card-surface">
+                  <canvas id="canvas-back" width="1800" height="1080" role="img" aria-label="名片背面预览"></canvas>
+                  <button class="logo-handle" id="move-logo-back" type="button" aria-label="移动 LOGO，方向键调整位置" title="拖动 LOGO" hidden></button>
+                </div>
+                <p class="layout-message" id="layout-back" aria-live="polite"></p>
+              </figure>
+            </div>
+            <figure class="single-card" id="preview-single" hidden>
+              <figcaption class="card-caption">正面 <span class="badge" id="demo-single">示例卡面</span></figcaption>
+              <div class="card-surface">
+                <canvas id="canvas-single" width="1800" height="2160" role="img" aria-label="单张正面名片预览"></canvas>
+                <button class="logo-handle" id="move-logo-single" type="button" aria-label="移动 LOGO，方向键调整位置" title="拖动 LOGO" hidden></button>
+              </div>
+              <p class="layout-message" id="layout-single" aria-live="polite"></p>
+            </figure>
+          </div>
+          <div class="downloads">
+            <button class="button button-primary" id="export-front" type="button" disabled>下载正面 PNG</button>
+            <button class="button button-primary" id="export-back" type="button" disabled>下载背面 PNG</button>
+            <button class="button button-primary" id="export-single" type="button" hidden disabled>下载单张正面 PNG</button>
+            <p class="export-hint" id="export-hint">填写姓名和中文公司名后即可下载。</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const cardFontFamily = '"Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif';
+      const cardWordSegmenter = new Intl.Segmenter("zh-CN", { granularity: "word" });
+      const cardCharacterSegmenter = new Intl.Segmenter("zh-CN", { granularity: "grapheme" });
+
+      function getCardFont(weight, size) {
+        return `${weight} ${size}px ${cardFontFamily}`;
+      }
+
+      function wrapCardText(context, value, width) {
+        const lines = [];
+        for (const paragraph of value.split(/\r\n?|\n/)) {
+          let line = "";
+          for (const { segment } of cardWordSegmenter.segment(paragraph)) {
+            const token = line ? segment : segment.trimStart();
+            if (context.measureText(line + token).width <= width) {
+              line += token;
+              continue;
+            }
+            if (context.measureText(token).width <= width) {
+              if (line.trim()) lines.push(line.trimEnd());
+              line = token.trimStart();
+              continue;
+            }
+            for (const { segment: character } of cardCharacterSegmenter.segment(token)) {
+              if (line && context.measureText(line + character).width > width) {
+                lines.push(line.trimEnd());
+                line = "";
+              }
+              line += character;
+            }
+          }
+          lines.push(line.trimEnd());
+        }
+        return lines;
+      }
+
+      function fitCardRows(context, fields, maxWidth, maxHeight) {
+        const filledFields = fields.filter(({ value }) => value.trim());
+        let measured = [];
+        for (let step = 0; step <= 10; step += 1) {
+          const scale = step / 10;
+          measured = filledFields.map((field, index) => {
+            const size = Math.round(field.size - (field.size - field.min) * scale);
+            const font = getCardFont(field.weight ?? 400, size);
+            context.font = font;
+            return {
+              ...field,
+              font,
+              gap: index === 0 ? 0 : Math.round(field.gap * (1 - scale * 0.45)),
+              lineHeight: Math.ceil(size * 1.24),
+              lines: wrapCardText(context, field.value.trim(), maxWidth),
+            };
+          });
+          const height = measured.reduce((total, row) => total + row.gap + row.lines.length * row.lineHeight, 0);
+          if (height <= maxHeight && measured.every((row) => row.lines.length <= row.maxLines)) break;
+        }
+
+        const rows = [];
+        const overflow = [];
+        let height = 0;
+        for (const row of measured) {
+          const lineCapacity = Math.floor((maxHeight - height - row.gap) / row.lineHeight);
+          const lines = row.lines.slice(0, Math.max(0, Math.min(row.maxLines, lineCapacity)));
+          if (lines.length < row.lines.length) {
+            overflow.push(row.label);
+            if (lines.length) {
+              context.font = row.font;
+              const characters = Array.from(cardCharacterSegmenter.segment(lines.at(-1)), ({ segment }) => segment);
+              while (characters.length && context.measureText(characters.join("") + "…").width > maxWidth) {
+                characters.pop();
+              }
+              lines[lines.length - 1] = characters.join("").trimEnd() + "…";
+            }
+          }
+          if (lines.length) {
+            height += row.gap;
+            rows.push({ ...row, lines, top: height });
+            height += lines.length * row.lineHeight;
+          }
+        }
+        return { rows, height, overflow };
+      }
+
+      function paintCardRows(context, layout, x, y, color, alignment = "left") {
+        context.textAlign = alignment;
+        context.textBaseline = "middle";
+        for (const row of layout.rows) {
+          context.font = row.font;
+          context.fillStyle = row.color ?? color;
+          row.lines.forEach((line, index) => {
+            context.fillText(line, x, y + row.top + (index + 0.5) * row.lineHeight);
+          });
+        }
+      }
+
+      function getCardImageSize(image, maxWidth, maxHeight) {
+        if (!image) return { width: 0, height: 0 };
+        const width = image.naturalWidth || image.width;
+        const height = image.naturalHeight || image.height;
+        const scale = Math.min(maxWidth / width, maxHeight / height);
+        return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+      }
+
+      function cardColorLuminance([red, green, blue]) {
+        const [r, g, b] = [red, green, blue].map((component) => {
+          const channel = component / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      }
+
+      function cardRgb(color) {
+        return color.slice(1).match(/.{2}/g).map((channel) => parseInt(channel, 16));
+      }
+
+      function cardContrast(first, second) {
+        return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+      }
+
+      function cardContrastInk(background) {
+        return cardContrast(1, background) >= cardContrast(0, background) ? "#ffffff" : "#000000";
+      }
+
+      function getCardColors(color, frontColor) {
+        const rgb = cardRgb(color);
+        const frontBackground = cardColorLuminance(cardRgb(frontColor));
+        const frontContrastInk = cardContrastInk(frontBackground);
+        const darkInk = "#1a2224";
+        const ink = cardContrast(cardColorLuminance(cardRgb(darkInk)), frontBackground) >= 4.5 ? darkInk : frontContrastInk;
+        let front = rgb;
+        // 品牌字色朝对比更强的一端调整，保留品牌色调。
+        while (cardContrast(cardColorLuminance(front), frontBackground) < 4.5) {
+          front = front.map((channel) => frontContrastInk === "#ffffff"
+            ? Math.ceil(channel * 0.94 + 255 * 0.06)
+            : Math.floor(channel * 0.94));
+        }
+        return {
+          ink,
+          front: `rgb(${front.join(", ")})`,
+          back: cardContrastInk(cardColorLuminance(rgb)),
+        };
+      }
+
+      function renderCards(frontCanvas, backCanvas, draft, images) {
+        const front = frontCanvas.getContext("2d", { alpha: false });
+        const back = backCanvas.getContext("2d", { alpha: false });
+        const width = frontCanvas.width;
+        const height = frontCanvas.height;
+        const margin = 86;
+        const company = draft.company ?? "";
+        const color = draft.color ?? "#195558";
+        const frontColor = draft.matchFaceColors ? color : (draft.frontColor ?? "#ffffff");
+        const colors = getCardColors(color, frontColor);
+        const ink = colors.ink;
+        let companyInk = colors.front;
+        if (draft.frontCompanyColorMode === "black") companyInk = "#000000";
+        if (draft.frontCompanyColorMode === "custom") companyInk = draft.frontCompanyColor ?? "#000000";
+        const get = (key) => draft[key] ?? "";
+
+        front.fillStyle = frontColor;
+        front.fillRect(0, 0, width, height);
+        back.fillStyle = color;
+        back.fillRect(0, 0, width, height);
+
+        const qrSize = 320;
+        const qrLeft = width - margin - qrSize;
+        const qrTop = 82;
+        const contactWidth = images.qr ? qrLeft - margin - 60 : width - margin * 2;
+        const contact = fitCardRows(front, [
+          { label: "姓名", value: get("name"), size: 82, min: 52, maxLines: 2, weight: 700, gap: 0 },
+          { label: "职务一", value: get("title1"), size: 54, min: 36, maxLines: 1, gap: 16 },
+          { label: "职务二", value: get("title2"), size: 54, min: 36, maxLines: 1, gap: 13 },
+          { label: "电话", value: get("phone").trim() && `Tel:  ${get("phone").trim()}`, size: 53, min: 35, maxLines: 2, gap: 15 },
+          { label: "邮箱", value: get("email").trim() && `E-mail:  ${get("email").trim()}`, size: 53, min: 35, maxLines: 2, gap: 12 },
+        ], contactWidth, 483);
+        paintCardRows(front, contact, margin, 76, ink);
+
+        let qrOverflow = [];
+        if (images.qr) {
+          const qr = getCardImageSize(images.qr, qrSize - 32, qrSize - 32);
+          if (frontColor.toLowerCase() !== "#ffffff") {
+            front.fillStyle = "#ffffff";
+            front.fillRect(qrLeft, qrTop, qrSize, qrSize);
+          }
+          front.imageSmoothingEnabled = false;
+          front.drawImage(images.qr, Math.round(qrLeft + (qrSize - qr.width) / 2), Math.round(qrTop + (qrSize - qr.height) / 2), qr.width, qr.height);
+          front.imageSmoothingEnabled = true;
+          const qrLabel = fitCardRows(front, [
+            { label: "二维码标签", value: get("qrLabel"), size: 39, min: 28, maxLines: 2, gap: 0 },
+          ], qrSize, 78);
+          paintCardRows(front, qrLabel, qrLeft + qrSize / 2, qrTop + qrSize, ink, "center");
+          qrOverflow = qrLabel.overflow;
+        }
+
+        const companyInfo = fitCardRows(front, [
+          { label: "中文公司名", value: company, size: 68, min: 44, maxLines: 2, weight: 600, gap: 0, color: companyInk },
+          { label: "中文地址", value: get("address"), size: 49, min: 33, maxLines: 2, gap: 18 },
+          { label: "英文地址", value: get("addressEn"), size: 47, min: 32, maxLines: 3, gap: 16 },
+        ], width - margin * 2, 350);
+        paintCardRows(front, companyInfo, margin, 647, ink);
+
+        const logo = getCardImageSize(images.logo, 465, 238);
+        const placement = draft.logoPlacement;
+        const scale = (placement?.scale ?? 100) / 100;
+        const logoWidth = logo.width * scale;
+        const logoHeight = logo.height * scale;
+        const brandInset = 16;
+        const logoGap = images.logo && (company.trim() || get("companyEn").trim()) ? 96 : 0;
+        const backCompanyInfo = fitCardRows(back, [
+          { label: "中文公司名", value: company, size: 96, min: 58, maxLines: 2, weight: 600, gap: 0 },
+          { label: "英文公司名", value: get("companyEn"), size: 47, min: 33, maxLines: 2, gap: 16 },
+        ], width - margin * 3, Math.min(340, backCanvas.height - brandInset * 2 - logoHeight - logoGap));
+        const groupHeight = logoHeight + logoGap + backCompanyInfo.height;
+        const defaultTop = (backCanvas.height - groupHeight) / 2;
+        let groupTop = defaultTop;
+        let logoBounds = null;
+        if (images.logo) {
+          const defaultX = width / 2;
+          const defaultY = defaultTop + logoHeight / 2;
+          const maxTop = backCanvas.height - brandInset - groupHeight;
+          const x = Math.max(0, Math.min(backCanvas.width - logoWidth, defaultX + (placement?.x ?? 0) - logoWidth / 2));
+          groupTop = Math.max(brandInset, Math.min(maxTop, defaultTop + (placement?.y ?? 0)));
+          logoBounds = {
+            x, y: groupTop, width: logoWidth, height: logoHeight, defaultX, defaultY,
+            minCenterY: brandInset + logoHeight / 2, maxCenterY: maxTop + logoHeight / 2,
+          };
+          back.imageSmoothingQuality = "high";
+          back.drawImage(images.logo, x, groupTop, logoWidth, logoHeight);
+        }
+        paintCardRows(back, backCompanyInfo, width / 2, groupTop + logoHeight + logoGap, colors.back, "center");
+
+        return {
+          front: [...contact.overflow, ...qrOverflow, ...companyInfo.overflow],
+          back: backCompanyInfo.overflow,
+          logoBounds,
+        };
+      }
+
+
+      (() => {
+        "use strict";
+
+        const byId = (id) => document.getElementById(id);
+        const textKeys = [
+          "company", "companyEn", "address", "addressEn", "name", "title1",
+          "title2", "phone", "email", "qrLabel",
+        ];
+        const textInputs = Object.fromEntries(textKeys.map((key) => [key, byId(key)]));
+        const storageKey = "business-card-studio.draft.v1";
+        const format = "business-card-studio";
+        const maxUploadBytes = 8 * 1024 * 1024;
+        const maxDraftBytes = 2 * 1024 * 1024;
+        const maxAssetLength = 800_000;
+        const maxAssetEdge = 768;
+        const defaultColor = "#214C3C";
+        const colorPattern = /^#[0-9a-f]{6}$/i;
+        const assetPattern = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+        const colorInput = byId("color");
+        const hexInput = byId("color-hex");
+        const hueInput = byId("color-hue");
+        const colorPalette = byId("color-palette");
+        const colorMarker = byId("color-marker");
+        const colorButtons = [...document.querySelectorAll("[data-color]")];
+        const colorFieldButtons = [...document.querySelectorAll("[data-color-field]")];
+        const matchFaceColorsInput = byId("match-face-colors");
+        const companyColorModeInput = byId("front-company-color-mode");
+        const colorLabels = { color: "品牌色（背面底色）", frontColor: "正面底色", frontCompanyColor: "自定义字色" };
+        let colorField = "color";
+        let pickerColor = { hue: 0, saturation: 0, value: 0 };
+        const colorError = `请输入六位 HEX 色值，例如 ${defaultColor}。`;
+        const notice = byId("notice");
+        const status = byId("status");
+        const saveButton = byId("draft-save");
+        const draftFile = byId("draft-file");
+        const outputLabels = { front: "正面", back: "背面", single: "单张正面" };
+        const sides = Object.keys(outputLabels);
+        const modeButtons = [...document.querySelectorAll("[data-layout]")];
+        const assets = ["logo", "qr"];
+        const canvases = Object.fromEntries(sides.map((side) => [side, byId(`canvas-${side}`)]));
+        const exportButtons = Object.fromEntries(sides.map((side) => [side, byId(`export-${side}`)]));
+        const logoScale = byId("logo-scale");
+        const logoScaleValue = byId("logo-scale-value");
+        const logoReset = byId("logo-reset");
+        const logoHandles = { back: byId("move-logo-back"), single: byId("move-logo-single") };
+        const defaultLogoPlacement = Object.freeze({ x: 0, y: 0, scale: 100 });
+        const assetNames = { logo: "公司 LOGO", qr: "微信二维码" };
+        const exporting = new Set();
+        const assetRequests = { logo: 0, qr: 0 };
+        const emptyDraft = {
+          ...Object.fromEntries(textKeys.map((key) => [key, ""])),
+          color: defaultColor,
+          frontColor: "#FFFFFF",
+          matchFaceColors: false,
+          frontCompanyColorMode: "brand",
+          frontCompanyColor: "#000000",
+          mode: "double",
+          logo: null,
+          logoPlacement: defaultLogoPlacement,
+          qr: null,
+        };
+        const demo = {
+          ...emptyDraft,
+          company: "青屿科技有限公司",
+          companyEn: "QINGYU TECHNOLOGY",
+          address: "星河市云杉路 88 号 · 示例园区",
+          addressEn: "88 Yunshan Road, Xinghe City",
+          name: "周岚",
+          title1: "品牌总监",
+          title2: "商务合作",
+          phone: "000-0000-0000",
+          email: "hello@example.com",
+        };
+
+        let draft = { ...emptyDraft };
+        let images = { logo: null, qr: null };
+        let overflow = { front: [], back: [], single: [] };
+        let logoBounds = null;
+        let isDemo = true;
+        let invalidColor = false;
+        let revision = 0;
+        let draftRequest = 0;
+        let saveTimer = 0;
+        let renderFrame = 0;
+
+        function setMessage(element, message, tone = "") {
+          if (element.textContent !== message) element.textContent = message;
+          if (tone) element.dataset.tone = tone;
+          else delete element.dataset.tone;
+        }
+
+        function showNotice(message = "", tone = "") {
+          notice.hidden = !message;
+          setMessage(notice, message, tone);
+        }
+
+        function hasRequiredFields() {
+          return Boolean(draft.company.trim() && draft.name.trim());
+        }
+
+        function updateAvailability() {
+          const missingFields = !hasRequiredFields();
+          for (const side of sides) {
+            exportButtons[side].disabled = missingFields || invalidColor || Boolean(overflow[side].length) || exporting.has(side);
+          }
+          saveButton.disabled = isDemo || invalidColor;
+          byId("export-hint").hidden = !missingFields;
+          byId("demo-indicator").hidden = !isDemo;
+          byId("demo-single").hidden = !isDemo;
+        }
+
+        function syncModeControls() {
+          const single = draft.mode === "single";
+          for (const button of modeButtons) {
+            button.setAttribute("aria-pressed", String(button.dataset.layout === draft.mode));
+          }
+          byId("preview-double").hidden = single;
+          byId("preview-single").hidden = !single;
+          byId("preview-size").textContent = single ? "1800 × 2160 px" : "1800 × 1080 px / 面";
+          exportButtons.front.hidden = single;
+          exportButtons.back.hidden = single;
+          exportButtons.single.hidden = !single;
+        }
+
+        function syncLogoControls() {
+          const { x, y, scale } = draft.logoPlacement;
+          byId("logo-settings").hidden = !logoBounds;
+          logoScale.value = scale;
+          const percentage = `${scale}%`;
+          if (logoScaleValue.value !== percentage) {
+            logoScaleValue.value = percentage;
+            logoScale.setAttribute("aria-valuetext", percentage);
+          }
+          logoReset.disabled = x === 0 && y === 0 && scale === 100;
+          for (const [side, handle] of Object.entries(logoHandles)) {
+            handle.hidden = !logoBounds;
+            if (!logoBounds) continue;
+            const canvas = canvases[side];
+            const top = logoBounds.y + (side === "single" ? canvases.front.height : 0);
+            handle.style.left = `${(logoBounds.x / canvas.width) * 100}%`;
+            handle.style.top = `${(top / canvas.height) * 100}%`;
+            handle.style.width = `${(logoBounds.width / canvas.width) * 100}%`;
+            handle.style.height = `${(logoBounds.height / canvas.height) * 100}%`;
+          }
+        }
+
+        function renderNow() {
+          if (renderFrame) cancelAnimationFrame(renderFrame);
+          renderFrame = 0;
+          const { front, back, single } = canvases;
+          const layout = renderCards(front, back, isDemo ? demo : draft, images);
+          logoBounds = layout.logoBounds;
+          overflow = {
+            front: layout.front,
+            back: layout.back,
+            single: [...new Set([...layout.front, ...layout.back])],
+          };
+          if (draft.mode === "single") {
+            const context = single.getContext("2d", { alpha: false });
+            context.drawImage(front, 0, 0);
+            context.drawImage(back, 0, front.height);
+          }
+          for (const side of sides) {
+            const fields = overflow[side];
+            const warning = byId(`layout-${side}`);
+            warning.hidden = fields.length === 0;
+            setMessage(warning, fields.length ? `请精简${fields.join("、")}后再下载此面。` : "", "error");
+          }
+          syncLogoControls();
+          updateAvailability();
+        }
+
+        function serializeDraft() {
+          return JSON.stringify({ format, version: 1, draft });
+        }
+
+        function persist() {
+          clearTimeout(saveTimer);
+          saveTimer = 0;
+          try {
+            localStorage.setItem(storageKey, serializeDraft());
+            setMessage(status, "草稿已保存在本机");
+          } catch {
+            setMessage(status, "自动保存失败，请手动保存编辑稿。", "error");
+          }
+        }
+
+        function commitEdit() {
+          revision += 1;
+          isDemo = false;
+          clearTimeout(saveTimer);
+          saveTimer = setTimeout(persist, 240);
+          setMessage(status, "正在保存草稿…");
+          if (!renderFrame) renderFrame = requestAnimationFrame(renderNow);
+          updateAvailability();
+        }
+
+        function changeLogoPlacement(placement) {
+          const current = draft.logoPlacement;
+          if (placement.x === current.x && placement.y === current.y && placement.scale === current.scale) return;
+          draft.logoPlacement = placement;
+          commitEdit();
+        }
+
+        function logoCenter() {
+          return { x: logoBounds.x + logoBounds.width / 2, y: logoBounds.y + logoBounds.height / 2 };
+        }
+
+        function moveLogoTo(x, y) {
+          const { width, defaultX, defaultY, minCenterY, maxCenterY } = logoBounds;
+          const centerX = Math.max(width / 2, Math.min(canvases.back.width - width / 2, x));
+          const centerY = Math.max(minCenterY, Math.min(maxCenterY, y));
+          changeLogoPlacement({ x: centerX - defaultX, y: centerY - defaultY, scale: draft.logoPlacement.scale });
+        }
+
+        function hexToHsv(hex) {
+          const rgb = Number.parseInt(hex.slice(1), 16);
+          const red = (rgb >> 16) / 255;
+          const green = ((rgb >> 8) & 255) / 255;
+          const blue = (rgb & 255) / 255;
+          const value = Math.max(red, green, blue);
+          const delta = value - Math.min(red, green, blue);
+          let hue = pickerColor.hue;
+          if (delta) {
+            if (value === red) hue = (green - blue) / delta;
+            else if (value === green) hue = 2 + (blue - red) / delta;
+            else hue = 4 + (red - green) / delta;
+            hue = (hue * 60 + 360) % 360;
+          }
+          return { hue, saturation: value ? delta / value : 0, value };
+        }
+
+        function hsvToHex({ hue, saturation, value }) {
+          const channels = [5, 3, 1].map((offset) => {
+            const segment = (offset + hue / 60) % 6;
+            const strength = Math.max(0, Math.min(segment, 4 - segment, 1));
+            return Math.round(255 * value * (1 - saturation * strength)).toString(16).padStart(2, "0");
+          });
+          return `#${channels.join("")}`;
+        }
+
+        function syncColorControls(selection = hexToHsv(draft[colorField])) {
+          pickerColor = selection;
+          const { hue, saturation, value } = pickerColor;
+          hueInput.value = Math.round(hue);
+          hueInput.style.setProperty("--picker-hue", hue);
+          colorPalette.style.setProperty("--picker-hue", hue);
+          colorMarker.style.left = `${saturation * 100}%`;
+          colorMarker.style.top = `${(1 - value) * 100}%`;
+          colorInput.value = draft[colorField];
+          for (const button of colorButtons) {
+            button.setAttribute("aria-pressed", String(button.dataset.color.toUpperCase() === draft[colorField]));
+          }
+        }
+
+        function syncColorPanel() {
+          for (const button of colorFieldButtons) {
+            button.setAttribute("aria-pressed", String(button.dataset.colorField === colorField));
+          }
+          const editingFront = colorField === "frontColor";
+          const editingTitle = colorField === "frontCompanyColor";
+          byId("front-color-link").hidden = !editingFront;
+          byId("front-company-color-options").hidden = !editingTitle;
+          matchFaceColorsInput.checked = draft.matchFaceColors;
+          companyColorModeInput.value = draft.frontCompanyColorMode;
+          byId("color-picker").hidden =
+            (editingFront && draft.matchFaceColors) || (editingTitle && draft.frontCompanyColorMode !== "custom");
+          byId("color-field-label").textContent = colorLabels[colorField];
+          hexInput.setAttribute("aria-label", `${colorLabels[colorField]} HEX 色值`);
+          hexInput.placeholder = emptyDraft[colorField];
+          hexInput.value = draft[colorField];
+          setColorValidity(true);
+          syncColorControls();
+        }
+
+        function setColorValidity(valid) {
+          invalidColor = !valid;
+          hexInput.setCustomValidity(valid ? "" : colorError);
+          if (valid) hexInput.removeAttribute("aria-invalid");
+          else hexInput.setAttribute("aria-invalid", "true");
+          updateAvailability();
+        }
+
+        function changeColor(color, syncHex, selection) {
+          draft[colorField] = color.toUpperCase();
+          if (syncHex) hexInput.value = draft[colorField];
+          setColorValidity(true);
+          syncColorControls(selection);
+          showNotice();
+          commitEdit();
+        }
+
+        function syncAsset(key) {
+          const thumb = byId(`${key}-thumb`);
+          const hasAsset = Boolean(draft[key]);
+          thumb.hidden = !hasAsset;
+          if (hasAsset) thumb.src = draft[key];
+          else thumb.removeAttribute("src");
+          const remove = byId(`${key}-remove`);
+          remove.hidden = !hasAsset;
+          remove.disabled = !hasAsset;
+          const label = key === "logo" ? " LOGO" : "二维码";
+          byId(`${key}-choose`).textContent = `${hasAsset ? "替换" : "上传"}${label}`;
+          setMessage(byId(`${key}-status`), hasAsset ? "图片已添加" : "PNG、JPG 或 WebP，最大 8 MB");
+        }
+
+        function syncForm() {
+          for (const key of textKeys) textInputs[key].value = draft[key];
+          syncColorPanel();
+          for (const key of assets) syncAsset(key);
+          syncModeControls();
+        }
+
+        function readImage(source) {
+          const image = new Image();
+          image.src = source;
+          return image.decode().then(() => image);
+        }
+
+        async function readDraft(source) {
+          if (source.length > maxDraftBytes) throw new Error("编辑稿超出大小限制。");
+          const documentData = JSON.parse(source);
+          if (documentData?.format !== format || documentData.version !== 1 || !documentData.draft) {
+            throw new Error("编辑稿格式不受支持。");
+          }
+          const data = documentData.draft;
+          const nextDraft = { ...emptyDraft };
+          for (const key of textKeys) {
+            if (typeof data[key] !== "string" || data[key].length > textInputs[key].maxLength) {
+              throw new Error("编辑稿中的文字字段有误。");
+            }
+            nextDraft[key] = data[key];
+          }
+          if (typeof data.color !== "string" || !colorPattern.test(data.color)) {
+            throw new Error("编辑稿中的品牌色有误。");
+          }
+          nextDraft.color = data.color.toUpperCase();
+          for (const key of ["frontColor", "frontCompanyColor"]) {
+            if (data[key] === undefined) continue;
+            if (typeof data[key] !== "string" || !colorPattern.test(data[key])) {
+              throw new Error("编辑稿中的正面配色有误。");
+            }
+            nextDraft[key] = data[key].toUpperCase();
+          }
+          if (data.matchFaceColors !== undefined) {
+            if (typeof data.matchFaceColors !== "boolean") throw new Error("编辑稿中的正反面同色设置有误。");
+            nextDraft.matchFaceColors = data.matchFaceColors;
+          }
+          if (data.frontCompanyColorMode !== undefined) {
+            if (!["brand", "black", "custom"].includes(data.frontCompanyColorMode)) {
+              throw new Error("编辑稿中的公司名称颜色设置有误。");
+            }
+            nextDraft.frontCompanyColorMode = data.frontCompanyColorMode;
+          }
+          if (data.mode !== undefined) {
+            if (data.mode !== "double" && data.mode !== "single") {
+              throw new Error("编辑稿中的名片版式有误。");
+            }
+            nextDraft.mode = data.mode;
+          }
+          if (data.logoPlacement !== undefined) {
+            const { x, y, scale } = data.logoPlacement ?? {};
+            if (
+              !Number.isFinite(x) || Math.abs(x) > canvases.back.width ||
+              !Number.isFinite(y) || Math.abs(y) > canvases.back.height ||
+              !Number.isInteger(scale) || scale < Number(logoScale.min) || scale > Number(logoScale.max)
+            ) {
+              throw new Error("编辑稿中的 LOGO 位置或大小有误。");
+            }
+            nextDraft.logoPlacement = { x, y, scale };
+          }
+          const nextImages = {};
+          await Promise.all(assets.map(async (key) => {
+            const source = data[key];
+            if (source === null) {
+              nextImages[key] = null;
+              return;
+            }
+            if (typeof source !== "string" || source.length > maxAssetLength || !assetPattern.test(source)) {
+              throw new Error("编辑稿中的图片数据有误。");
+            }
+            const image = await readImage(source).catch(() => { throw new Error("编辑稿中的图片无法打开。"); });
+            if (!image.naturalWidth || !image.naturalHeight || Math.max(image.naturalWidth, image.naturalHeight) > maxAssetEdge) {
+              throw new Error("编辑稿中的图片尺寸有误。");
+            }
+            nextDraft[key] = source;
+            nextImages[key] = image;
+          }));
+          return { draft: nextDraft, images: nextImages };
+        }
+
+        function useDraft(next) {
+          for (const key of assets) assetRequests[key] += 1;
+          draft = next.draft;
+          images = next.images;
+          isDemo = false;
+          syncForm();
+          renderNow();
+        }
+
+        async function restoreDraft() {
+          let stored;
+          try {
+            stored = localStorage.getItem(storageKey);
+          } catch {
+            setMessage(status, "浏览器无法访问本机草稿，请手动保存编辑稿。", "error");
+            return;
+          }
+          if (stored === null) return;
+          const requestedRevision = revision;
+          const requestedOpen = draftRequest;
+          try {
+            const next = await readDraft(stored);
+            if (revision !== requestedRevision || draftRequest !== requestedOpen) return;
+            useDraft(next);
+            setMessage(status, "已恢复本机草稿");
+          } catch {
+            if (revision !== requestedRevision || draftRequest !== requestedOpen) return;
+            setMessage(status, "本机草稿无法恢复，可打开曾保存的编辑稿。", "error");
+          }
+        }
+
+        async function openDraft(file) {
+          const request = ++draftRequest;
+          const requestedRevision = revision;
+          try {
+            if (file.size > maxDraftBytes) throw new Error("编辑稿超出大小限制。");
+            const next = await readDraft(await file.text());
+            if (request !== draftRequest) return;
+            if (requestedRevision !== revision) {
+              showNotice("读取期间草稿已改动，请重新打开编辑稿。", "error");
+              return;
+            }
+            useDraft(next);
+            revision += 1;
+            persist();
+            showNotice("已打开编辑稿。");
+          } catch (error) {
+            if (request !== draftRequest) return;
+            const details = error instanceof SyntaxError ? "文件内容有误。" : error.message;
+            showNotice(`无法打开编辑稿。${details} 当前草稿已保留。`, "error");
+          }
+        }
+
+        async function isSupportedImage(file) {
+          const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+          const png = [137, 80, 78, 71, 13, 10, 26, 10].every((byte, index) => bytes[index] === byte);
+          const jpeg = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
+          const webp = String.fromCharCode(...bytes.slice(0, 4)) === "RIFF"
+            && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+          return png || jpeg || webp;
+        }
+
+        async function prepareAsset(file, key) {
+          if (file.size > maxUploadBytes) throw new Error("图片须小于或等于 8 MB。");
+          if (!await isSupportedImage(file)) throw new Error("请选择 PNG、JPG 或 WebP 图片。");
+          const url = URL.createObjectURL(file);
+          try {
+            const input = await readImage(url).catch(() => { throw new Error("图片无法打开，请换一张。"); });
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+            let scale = Math.min(1, maxAssetEdge / Math.max(input.naturalWidth, input.naturalHeight));
+            let source;
+            // 以实际编码大小控制本地存储占用，同时保留透明 Logo 和二维码边缘。
+            do {
+              canvas.width = Math.max(1, Math.round(input.naturalWidth * scale));
+              canvas.height = Math.max(1, Math.round(input.naturalHeight * scale));
+              context.imageSmoothingEnabled = key !== "qr";
+              context.drawImage(input, 0, 0, canvas.width, canvas.height);
+              source = canvas.toDataURL("image/png");
+              scale *= 0.75;
+            } while (source.length > maxAssetLength);
+            return { source, image: await readImage(source) };
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        }
+
+        async function uploadAsset(key, file) {
+          const request = ++assetRequests[key];
+          const assetStatus = byId(`${key}-status`);
+          setMessage(assetStatus, "正在读取图片…");
+          showNotice();
+          try {
+            const { source, image } = await prepareAsset(file, key);
+            if (request !== assetRequests[key]) return;
+            draft[key] = source;
+            images[key] = image;
+            syncAsset(key);
+            commitEdit();
+          } catch (error) {
+            if (request !== assetRequests[key]) return;
+            const message = `无法添加${assetNames[key]}。${error.message}`;
+            setMessage(assetStatus, message, "error");
+            showNotice(message, "error");
+          }
+        }
+
+        function withoutFileInputValue(input, handler) {
+          input.addEventListener("change", () => {
+            const [file] = input.files;
+            input.value = "";
+            if (file) handler(file);
+          });
+        }
+
+        function fileNamePart(raw, fallback) {
+          const cleaned = raw.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "-").replace(/\s+/g, " ").trim();
+          return Array.from(cleaned).slice(0, 36).join("").replace(/[. ]+$/, "") || fallback;
+        }
+
+        function draftFileName() {
+          return `${fileNamePart(draft.company, "公司")}-${fileNamePart(draft.name, "名片")}`;
+        }
+
+        function download(blob, filename) {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = filename;
+          document.body.append(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10_000);
+        }
+
+        async function exportImage(side) {
+          renderNow();
+          if (exportButtons[side].hidden || exportButtons[side].disabled) return;
+          const label = outputLabels[side];
+          const filename = `${draftFileName()}-${label}.png`;
+          exporting.add(side);
+          updateAvailability();
+          try {
+            const blob = await new Promise((resolve) => canvases[side].toBlob(resolve, "image/png"));
+            if (!blob) throw new Error("图片编码失败。");
+            download(blob, filename);
+            showNotice(`已生成${label} PNG。`);
+          } catch {
+            showNotice("图片下载失败，请重试。", "error");
+          } finally {
+            exporting.delete(side);
+            updateAvailability();
+          }
+        }
+
+        const tabs = [...document.querySelectorAll('[role="tab"]')];
+        function selectTab(selected, needsFocus) {
+          for (const tab of tabs) {
+            const current = tab === selected;
+            tab.setAttribute("aria-selected", String(current));
+            tab.tabIndex = current ? 0 : -1;
+            byId(tab.getAttribute("aria-controls")).hidden = !current;
+          }
+          if (needsFocus) selected.focus();
+        }
+
+        tabs.forEach((tab, index) => {
+          tab.addEventListener("click", () => selectTab(tab));
+          tab.addEventListener("keydown", (event) => {
+            const indexes = {
+              ArrowLeft: (index + tabs.length - 1) % tabs.length,
+              ArrowRight: (index + 1) % tabs.length,
+              Home: 0,
+              End: tabs.length - 1,
+            };
+            const next = indexes[event.key];
+            if (typeof next !== "number") return;
+            event.preventDefault();
+            selectTab(tabs[next], true);
+          });
+        });
+
+        for (const key of textKeys) {
+          textInputs[key].addEventListener("input", (event) => {
+            draft[key] = event.target.value;
+            if (!invalidColor) showNotice();
+            commitEdit();
+          });
+        }
+
+        for (const button of colorFieldButtons) {
+          button.addEventListener("click", () => {
+            if (colorField === button.dataset.colorField) return;
+            colorField = button.dataset.colorField;
+            syncColorPanel();
+            showNotice();
+          });
+        }
+        matchFaceColorsInput.addEventListener("change", () => {
+          draft.matchFaceColors = matchFaceColorsInput.checked;
+          syncColorPanel();
+          showNotice();
+          commitEdit();
+        });
+        companyColorModeInput.addEventListener("change", () => {
+          draft.frontCompanyColorMode = companyColorModeInput.value;
+          syncColorPanel();
+          showNotice();
+          commitEdit();
+        });
+        colorInput.addEventListener("input", () => changeColor(colorInput.value, true));
+        function updatePicker(selection) {
+          changeColor(hsvToHex(selection), true, selection);
+        }
+
+        hueInput.addEventListener("input", () => {
+          updatePicker({ ...pickerColor, hue: Number(hueInput.value) });
+        });
+
+        function updatePalette(event) {
+          const { left, top, width, height } = colorPalette.getBoundingClientRect();
+          const saturation = Math.max(0, Math.min(1, (event.clientX - left) / width));
+          const value = 1 - Math.max(0, Math.min(1, (event.clientY - top) / height));
+          updatePicker({ ...pickerColor, saturation, value });
+        }
+
+        colorPalette.addEventListener("pointerdown", (event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          colorPalette.setPointerCapture(event.pointerId);
+          updatePalette(event);
+        });
+        colorPalette.addEventListener("pointermove", (event) => {
+          if (colorPalette.hasPointerCapture(event.pointerId)) updatePalette(event);
+        });
+        for (const button of colorButtons) {
+          button.addEventListener("click", () => changeColor(button.dataset.color, true));
+        }
+        hexInput.addEventListener("input", () => {
+          const typed = hexInput.value.trim();
+          const candidate = typed.startsWith("#") ? typed : `#${typed}`;
+          if (colorPattern.test(candidate)) changeColor(candidate, false);
+          else setColorValidity(false);
+        });
+        hexInput.addEventListener("blur", () => {
+          if (invalidColor) showNotice(colorError, "error");
+          else hexInput.value = draft[colorField];
+        });
+
+        logoScale.addEventListener("input", () => {
+          if (!logoBounds) return;
+          changeLogoPlacement({ ...draft.logoPlacement, scale: Number(logoScale.value) });
+        });
+        logoReset.addEventListener("click", () => changeLogoPlacement(defaultLogoPlacement));
+
+        const logoDirections = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+        for (const [side, handle] of Object.entries(logoHandles)) {
+          const canvas = canvases[side];
+          let drag = null;
+
+          handle.addEventListener("pointerdown", (event) => {
+            if (!logoBounds || !event.isPrimary || event.button !== 0) return;
+            const { width, height } = canvas.getBoundingClientRect();
+            drag = {
+              center: logoCenter(),
+              clientX: event.clientX,
+              clientY: event.clientY,
+              unitsX: canvas.width / width,
+              unitsY: canvas.height / height,
+              image: images.logo,
+            };
+            handle.setPointerCapture(event.pointerId);
+          });
+          handle.addEventListener("pointermove", (event) => {
+            if (!logoBounds || !drag || drag.image !== images.logo || !handle.hasPointerCapture(event.pointerId)) return;
+            moveLogoTo(
+              drag.center.x + (event.clientX - drag.clientX) * drag.unitsX,
+              drag.center.y + (event.clientY - drag.clientY) * drag.unitsY,
+            );
+          });
+          handle.addEventListener("lostpointercapture", () => { drag = null; });
+          handle.addEventListener("keydown", (event) => {
+            const direction = logoDirections[event.key];
+            if (!logoBounds || !direction) return;
+            event.preventDefault();
+            const center = logoCenter();
+            const step = event.shiftKey ? 32 : 8;
+            moveLogoTo(center.x + direction[0] * step, center.y + direction[1] * step);
+          });
+        }
+
+        for (const key of assets) {
+          const file = byId(`${key}-file`);
+          byId(`${key}-choose`).addEventListener("click", () => file.click());
+          withoutFileInputValue(file, (file) => uploadAsset(key, file));
+          byId(`${key}-remove`).addEventListener("click", () => {
+            assetRequests[key] += 1;
+            draft[key] = null;
+            images[key] = null;
+            if (key === "logo") draft.logoPlacement = defaultLogoPlacement;
+            syncAsset(key);
+            showNotice();
+            commitEdit();
+          });
+        }
+
+        byId("draft-open").addEventListener("click", () => draftFile.click());
+        withoutFileInputValue(draftFile, openDraft);
+        saveButton.addEventListener("click", () => {
+          try {
+            download(new Blob([serializeDraft()], { type: "application/json" }), `${draftFileName()}-编辑稿.json`);
+            showNotice("已生成编辑稿。");
+          } catch {
+            showNotice("编辑稿下载失败，请重试。", "error");
+          }
+        });
+        for (const button of modeButtons) {
+          button.addEventListener("click", () => {
+            if (button.dataset.layout === draft.mode) return;
+            draft.mode = button.dataset.layout;
+            syncModeControls();
+            if (!invalidColor) showNotice();
+            if (isDemo) renderNow();
+            else commitEdit();
+          });
+        }
+        for (const side of sides) exportButtons[side].addEventListener("click", () => exportImage(side));
+        window.addEventListener("pagehide", () => { if (saveTimer) persist(); });
+
+        selectTab(tabs[0]);
+        syncForm();
+        setMessage(status, "编辑后自动保存到本机");
+        renderNow();
+        restoreDraft();
+      })();
+    </script>
+  </body>
+</html>
