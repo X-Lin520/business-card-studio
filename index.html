@@ -397,6 +397,16 @@
         .downloads { gap: 8px; }
       }
 
+      #language { color: var(--brand); background: transparent; border-color: transparent; }
+      #language:hover { background: #edf1ea; }
+      :lang(en) .downloads .button { white-space: normal; }
+      @media (max-width: 620px) {
+        .toolbar { width: 100%; }
+        #language { margin-right: auto; }
+        html:lang(en) .downloads { grid-template-columns: 1fr; }
+        html:lang(en) .mode-switch .tab { padding-inline: 4px; white-space: normal; }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .button { transition: none; }
       }
@@ -407,6 +417,7 @@
       <div class="shell topbar-inner">
         <div class="wordmark"><span class="mark" aria-hidden="true">名</span>名片工作室</div>
         <div class="toolbar" aria-label="编辑稿">
+          <button class="button" type="button" id="language" lang="en">English</button>
           <button class="button" type="button" id="draft-open">打开编辑稿</button>
           <button class="button button-accent" type="button" id="draft-save" disabled>保存编辑稿</button>
           <input type="file" id="draft-file" accept=".json,application/json" aria-label="选择编辑稿" hidden>
@@ -842,6 +853,175 @@
         "use strict";
 
         const byId = (id) => document.getElementById(id);
+        const translations = {
+          "名片工作室": "Business Card Studio",
+          "名": "B",
+          "编辑稿": "Draft",
+          "打开编辑稿": "Open draft",
+          "保存编辑稿": "Save draft",
+          "选择编辑稿": "Choose a draft",
+          "编辑公司名片": "Edit your business card",
+          "离线工作区": "Offline workspace",
+          "名片资料": "Card details",
+          "资料分类": "Card sections",
+          "公司资料": "Company",
+          "联系人": "Contact",
+          "品牌外观": "Brand",
+          "中文公司名": "Company name",
+          "如 青屿科技有限公司": "e.g. Qingyu Technology",
+          "英文公司名": "Secondary name (e.g. English)",
+          "如 QINGYU TECHNOLOGY": "e.g. QINGYU TECH",
+          "中文地址": "Address",
+          "省市、街道、门牌及楼层": "Street, suite, city, postal code",
+          "英文地址": "Secondary address (e.g. English)",
+          "姓名": "Full name",
+          "如 周岚": "e.g. Alex Zhou",
+          "职务": "Job title",
+          "职务一": "Job title",
+          "职务二": "Second title",
+          "如 品牌总监": "Brand Director",
+          "第二行职务": "Second title",
+          "如 商务合作": "Partnerships",
+          "电话": "Phone",
+          "填写手机号或座机号": "Mobile or landline",
+          "邮箱": "Email",
+          "二维码标签": "QR code caption",
+          "可填写 WeChat": "e.g. WeChat",
+          "微信二维码": "WeChat QR code",
+          "上传二维码": "Upload QR code",
+          "替换二维码": "Replace QR code",
+          "移除二维码": "Remove QR code",
+          "移除": "Remove",
+          "选择二维码图片": "Choose a QR code image",
+          "PNG、JPG 或 WebP": "PNG, JPG or WebP",
+          "选择要调整的颜色": "Choose a color to edit",
+          "品牌色": "Brand",
+          "正面底色": "Front",
+          "正面公司名": "Name",
+          "正反面同色": "Match front and back backgrounds",
+          "正面公司名颜色": "Company name color on front",
+          "跟随品牌色": "Use brand color",
+          "固定黑色": "Black",
+          "自定义颜色": "Custom color",
+          "品牌色（背面底色）": "Brand color (back)",
+          "自定义字色": "Custom text color",
+          "色相": "Hue",
+          "打开系统颜色选择器": "Open system color picker",
+          "预设颜色": "Color presets",
+          "白色": "White",
+          "深绿": "Dark green",
+          "海蓝": "Ocean blue",
+          "深紫": "Deep purple",
+          "砖红": "Brick red",
+          "炭灰": "Charcoal",
+          "公司 LOGO": "Company logo",
+          "上传 LOGO": "Upload logo",
+          "替换 LOGO": "Replace logo",
+          "移除 LOGO": "Remove logo",
+          "选择公司 LOGO 图片": "Choose a company logo",
+          "LOGO 大小": "Logo size",
+          "拖动预览里的 LOGO，上下移动时公司名称会跟随。": "Drag the logo in the preview. The company name moves with it vertically.",
+          "重置位置和大小": "Reset position and size",
+          "名片预览": "Preview",
+          "名片版式": "Card layout",
+          "正反面": "Two sides",
+          "单张正面": "Single image",
+          "1800 × 1080 px / 面": "1800 × 1080 px per side",
+          "正面": "Front",
+          "背面": "Back",
+          "示例卡面": "Sample",
+          "名片正面预览": "Front preview",
+          "名片背面预览": "Back preview",
+          "移动 LOGO，方向键调整位置": "Move logo with the arrow keys",
+          "拖动 LOGO": "Drag logo",
+          "单张正面名片预览": "Combined card preview",
+          "下载正面 PNG": "Download front PNG",
+          "下载背面 PNG": "Download back PNG",
+          "下载单张正面 PNG": "Download combined PNG",
+          "填写姓名和中文公司名后即可下载。": "Enter your name and company name to download.",
+          "草稿已保存在本机": "Draft saved locally",
+          "自动保存失败，请手动保存编辑稿。": "Autosave failed. Save your draft manually.",
+          "正在保存草稿…": "Saving draft…",
+          "图片已添加": "Image added",
+          "PNG、JPG 或 WebP，最大 8 MB": "PNG, JPG or WebP, up to 8 MB",
+          "编辑稿超出大小限制。": "The draft exceeds 2 MB.",
+          "编辑稿格式不受支持。": "Unsupported draft format.",
+          "编辑稿中的文字字段有误。": "Invalid text field.",
+          "编辑稿中的品牌色有误。": "Invalid brand color.",
+          "编辑稿中的正面配色有误。": "Invalid front colors.",
+          "编辑稿中的正反面同色设置有误。": "Invalid background matching setting.",
+          "编辑稿中的公司名称颜色设置有误。": "Invalid company name color setting.",
+          "编辑稿中的名片版式有误。": "Invalid card layout.",
+          "编辑稿中的 LOGO 位置或大小有误。": "Invalid logo position or size.",
+          "编辑稿中的图片数据有误。": "Invalid image data.",
+          "编辑稿中的图片无法打开。": "Could not open an image in the draft.",
+          "编辑稿中的图片尺寸有误。": "Invalid image dimensions.",
+          "浏览器无法访问本机草稿，请手动保存编辑稿。": "Local storage is unavailable. Save your draft manually.",
+          "已恢复本机草稿": "Local draft restored",
+          "本机草稿无法恢复，可打开曾保存的编辑稿。": "Could not restore your local draft. Open a saved draft instead.",
+          "读取期间草稿已改动，请重新打开编辑稿。": "Your draft changed while loading. Please open the file again.",
+          "已打开编辑稿。": "Draft opened.",
+          "文件内容有误。": "Invalid file contents.",
+          "图片须小于或等于 8 MB。": "Images must be 8 MB or smaller.",
+          "请选择 PNG、JPG 或 WebP 图片。": "Choose a PNG, JPG or WebP image.",
+          "图片无法打开，请换一张。": "Could not open the image. Try another one.",
+          "正在读取图片…": "Loading image…",
+          "图片下载失败，请重试。": "Could not download the image. Please try again.",
+          "公司": "Company",
+          "名片": "Card",
+          "已生成编辑稿。": "Draft file created.",
+          "编辑稿下载失败，请重试。": "Could not download the draft. Please try again.",
+          "编辑后自动保存到本机": "Changes are saved locally",
+        };
+        const languageKey = "business-card-studio.language";
+        const languageButton = byId("language");
+        let english = false;
+        try {
+          english = localStorage.getItem(languageKey) === "en";
+        } catch { /* 禁用存储时仍可在当前页面切换。 */ }
+
+        function t(key) {
+          return english && Object.hasOwn(translations, key) ? translations[key] : key;
+        }
+
+        // 只记录界面中固定的文案，不读取或翻译用户填写的内容。
+        const labels = [];
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          const key = node.data.trim();
+          if (Object.hasOwn(translations, key)) labels.push(() => { node.data = t(key); });
+        }
+        for (const attr of ["aria-label", "title", "placeholder"]) {
+          for (const element of document.querySelectorAll(`[${attr}]`)) {
+            const key = element.getAttribute(attr);
+            if (Object.hasOwn(translations, key)) labels.push(() => element.setAttribute(attr, t(key)));
+          }
+        }
+
+        const messages = new Map();
+        function applyLanguage() {
+          document.documentElement.lang = english ? "en" : "zh-CN";
+          document.title = t("名片工作室");
+          languageButton.textContent = english ? "中文" : "English";
+          languageButton.lang = english ? "zh-CN" : "en";
+          for (const update of labels) update();
+          for (const [element, message] of messages) setMessage(element, message, element.dataset.tone);
+        }
+
+        languageButton.addEventListener("click", () => {
+          english = !english;
+          try {
+            localStorage.setItem(languageKey, english ? "en" : "zh-CN");
+          } catch { /* 切换不依赖本机存储。 */ }
+          applyLanguage();
+          syncModeControls();
+          syncColorLabel();
+          setColorValidity(!invalidColor);
+          for (const key of assets) syncAssetLabel(key);
+          renderNow();
+        });
+
         const textKeys = [
           "company", "companyEn", "address", "addressEn", "name", "title1",
           "title2", "phone", "email", "qrLabel",
@@ -868,7 +1048,7 @@
         const colorLabels = { color: "品牌色（背面底色）", frontColor: "正面底色", frontCompanyColor: "自定义字色" };
         let colorField = "color";
         let pickerColor = { hue: 0, saturation: 0, value: 0 };
-        const colorError = `请输入六位 HEX 色值，例如 ${defaultColor}。`;
+        const colorError = () => english ? `Enter a six-digit HEX color, e.g. ${defaultColor}.` : `请输入六位 HEX 色值，例如 ${defaultColor}。`;
         const notice = byId("notice");
         const status = byId("status");
         const saveButton = byId("draft-save");
@@ -912,6 +1092,17 @@
           email: "hello@example.com",
         };
 
+        const englishDemo = {
+          ...demo,
+          company: "Qingyu Technology",
+          companyEn: "",
+          address: demo.addressEn,
+          addressEn: "",
+          name: "Alex Zhou",
+          title1: "Brand Director",
+          title2: "Partnerships",
+        };
+
         let draft = { ...emptyDraft };
         let images = { logo: null, qr: null };
         let overflow = { front: [], back: [], single: [] };
@@ -924,7 +1115,9 @@
         let renderFrame = 0;
 
         function setMessage(element, message, tone = "") {
-          if (element.textContent !== message) element.textContent = message;
+          messages.set(element, message);
+          const value = typeof message === "function" ? message() : t(message);
+          if (element.textContent !== value) element.textContent = value;
           if (tone) element.dataset.tone = tone;
           else delete element.dataset.tone;
         }
@@ -956,7 +1149,7 @@
           }
           byId("preview-double").hidden = single;
           byId("preview-single").hidden = !single;
-          byId("preview-size").textContent = single ? "1800 × 2160 px" : "1800 × 1080 px / 面";
+          byId("preview-size").textContent = single ? "1800 × 2160 px" : t("1800 × 1080 px / 面");
           exportButtons.front.hidden = single;
           exportButtons.back.hidden = single;
           exportButtons.single.hidden = !single;
@@ -988,7 +1181,7 @@
           if (renderFrame) cancelAnimationFrame(renderFrame);
           renderFrame = 0;
           const { front, back, single } = canvases;
-          const layout = renderCards(front, back, isDemo ? demo : draft, images);
+          const layout = renderCards(front, back, isDemo ? (english ? englishDemo : demo) : draft, images);
           logoBounds = layout.logoBounds;
           overflow = {
             front: layout.front,
@@ -1004,7 +1197,10 @@
             const fields = overflow[side];
             const warning = byId(`layout-${side}`);
             warning.hidden = fields.length === 0;
-            setMessage(warning, fields.length ? `请精简${fields.join("、")}后再下载此面。` : "", "error");
+            const hint = english
+              ? `Shorten these fields before downloading: ${fields.map(t).join(", ")}.`
+              : `请精简${fields.join("、")}后再下载此面。`;
+            setMessage(warning, fields.length ? hint : "", "error");
           }
           syncLogoControls();
           updateAvailability();
@@ -1105,17 +1301,22 @@
           companyColorModeInput.value = draft.frontCompanyColorMode;
           byId("color-picker").hidden =
             (editingFront && draft.matchFaceColors) || (editingTitle && draft.frontCompanyColorMode !== "custom");
-          byId("color-field-label").textContent = colorLabels[colorField];
-          hexInput.setAttribute("aria-label", `${colorLabels[colorField]} HEX 色值`);
+          syncColorLabel();
           hexInput.placeholder = emptyDraft[colorField];
           hexInput.value = draft[colorField];
           setColorValidity(true);
           syncColorControls();
         }
 
+        function syncColorLabel() {
+          const label = t(colorLabels[colorField]);
+          byId("color-field-label").textContent = label;
+          hexInput.setAttribute("aria-label", label + (english ? " HEX" : " HEX 色值"));
+        }
+
         function setColorValidity(valid) {
           invalidColor = !valid;
-          hexInput.setCustomValidity(valid ? "" : colorError);
+          hexInput.setCustomValidity(valid ? "" : colorError());
           if (valid) hexInput.removeAttribute("aria-invalid");
           else hexInput.setAttribute("aria-invalid", "true");
           updateAvailability();
@@ -1130,6 +1331,11 @@
           commitEdit();
         }
 
+        function syncAssetLabel(key) {
+          const action = draft[key] ? "替换" : "上传";
+          byId(`${key}-choose`).textContent = t(action + (key === "logo" ? " LOGO" : "二维码"));
+        }
+
         function syncAsset(key) {
           const thumb = byId(`${key}-thumb`);
           const hasAsset = Boolean(draft[key]);
@@ -1139,8 +1345,7 @@
           const remove = byId(`${key}-remove`);
           remove.hidden = !hasAsset;
           remove.disabled = !hasAsset;
-          const label = key === "logo" ? " LOGO" : "二维码";
-          byId(`${key}-choose`).textContent = `${hasAsset ? "替换" : "上传"}${label}`;
+          syncAssetLabel(key);
           setMessage(byId(`${key}-status`), hasAsset ? "图片已添加" : "PNG、JPG 或 WebP，最大 8 MB");
         }
 
@@ -1278,7 +1483,9 @@
           } catch (error) {
             if (request !== draftRequest) return;
             const details = error instanceof SyntaxError ? "文件内容有误。" : error.message;
-            showNotice(`无法打开编辑稿。${details} 当前草稿已保留。`, "error");
+            showNotice(() => english
+              ? `Could not open draft. ${t(details)} Your current draft is unchanged.`
+              : `无法打开编辑稿。${details} 当前草稿已保留。`, "error");
           }
         }
 
@@ -1330,7 +1537,9 @@
             commitEdit();
           } catch (error) {
             if (request !== assetRequests[key]) return;
-            const message = `无法添加${assetNames[key]}。${error.message}`;
+            const message = () => english
+              ? `Could not add ${key === "logo" ? "logo" : "QR code"}. ${t(error.message)}`
+              : `无法添加${assetNames[key]}。${error.message}`;
             setMessage(assetStatus, message, "error");
             showNotice(message, "error");
           }
@@ -1350,7 +1559,7 @@
         }
 
         function draftFileName() {
-          return `${fileNamePart(draft.company, "公司")}-${fileNamePart(draft.name, "名片")}`;
+          return `${fileNamePart(draft.company, t("公司"))}-${fileNamePart(draft.name, t("名片"))}`;
         }
 
         function download(blob, filename) {
@@ -1368,14 +1577,14 @@
           renderNow();
           if (exportButtons[side].hidden || exportButtons[side].disabled) return;
           const label = outputLabels[side];
-          const filename = `${draftFileName()}-${label}.png`;
+          const filename = `${draftFileName()}-${t(label)}.png`;
           exporting.add(side);
           updateAvailability();
           try {
             const blob = await new Promise((resolve) => canvases[side].toBlob(resolve, "image/png"));
             if (!blob) throw new Error("图片编码失败。");
             download(blob, filename);
-            showNotice(`已生成${label} PNG。`);
+            showNotice(() => english ? `${t(label)} PNG created.` : `已生成${label} PNG。`);
           } catch {
             showNotice("图片下载失败，请重试。", "error");
           } finally {
@@ -1538,7 +1747,7 @@
         withoutFileInputValue(draftFile, openDraft);
         saveButton.addEventListener("click", () => {
           try {
-            download(new Blob([serializeDraft()], { type: "application/json" }), `${draftFileName()}-编辑稿.json`);
+            download(new Blob([serializeDraft()], { type: "application/json" }), `${draftFileName()}-${t("编辑稿")}.json`);
             showNotice("已生成编辑稿。");
           } catch {
             showNotice("编辑稿下载失败，请重试。", "error");
@@ -1557,6 +1766,7 @@
         for (const side of sides) exportButtons[side].addEventListener("click", () => exportImage(side));
         window.addEventListener("pagehide", () => { if (saveTimer) persist(); });
 
+        applyLanguage();
         selectTab(tabs[0]);
         syncForm();
         setMessage(status, "编辑后自动保存到本机");
